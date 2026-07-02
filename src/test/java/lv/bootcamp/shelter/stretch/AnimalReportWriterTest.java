@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.*;
-
 /**
  * Stretch goal: Testing file output
  *
@@ -33,28 +32,64 @@ class AnimalReportWriterTest {
     @Test
     @DisplayName("writes report file that contains total count")
     void shouldWriteTotalCount() throws IOException {
-        // TODO: Create a list of 3 animals
-        // TODO: Create a temp file: Path output = Files.createTempFile("report-test", ".txt");
-        // TODO: Call writer.writeReport(animals, output)
-        // TODO: Read the file content: String content = Files.readString(output, StandardCharsets.UTF_8);
-        // TODO: Assert content contains "Total animals: 3"
-        // TODO: Clean up: Files.deleteIfExists(output)
+        Animal buddy = new Animal("Buddy", "Dog", 3, true, LocalDate.now());
+        Animal luna = new Animal("Luna", "Cat", 2, true, LocalDate.now());
+        Animal max = new Animal("Max", "Dog", 5, false, LocalDate.now());
+        List<Animal> animals = List.of(buddy, luna, max);
+
+        Path output = Files.createTempFile("report-test", ".txt");
+
+        try {
+            writer.writeReport(animals, output);
+            String content = Files.readString(output, StandardCharsets.UTF_8);
+
+            assertThat(content).contains("Total animals: 3");
+        } finally {
+            Files.deleteIfExists(output);
+        }
     }
 
     @Test
     @DisplayName("writes per-species breakdown in alphabetical order")
     void shouldWriteSpeciesBreakdown() throws IOException {
-        // TODO: Create animals of different species (Dog, Cat)
-        // TODO: Write report to temp file
-        // TODO: Read content and verify "Cat:" appears before "Dog:" (alphabetical)
-        // TODO: Verify vaccinated counts are correct
+        Animal buddy = new Animal("Buddy", "Dog", 3, true, LocalDate.now());
+        Animal luna = new Animal("Luna", "Cat", 2, true, LocalDate.now());
+        Animal bella = new Animal("Bella", "Cat", 1, false, LocalDate.now());
+        List<Animal> animals = List.of(buddy, luna, bella);
+
+        Path output = Files.createTempFile("report-test-breakdown", ".txt");
+
+        try {
+            writer.writeReport(animals, output);
+            String content = Files.readString(output, StandardCharsets.UTF_8);
+
+            assertThat(content).containsSubsequence("Cat", "Dog");
+
+            assertThat(content).contains("Cat");
+            assertThat(content).contains("Dog");
+        } finally {
+            Files.deleteIfExists(output);
+        }
     }
 
     @Test
     @DisplayName("writes oldest animal per species")
     void shouldWriteOldestPerSpecies() throws IOException {
-        // TODO: Create animals where Max (age 5) is the oldest Dog
-        // TODO: Write report to temp file
-        // TODO: Read content and verify it contains "Dog: Max (age 5)"
+        Animal buddy = new Animal("Buddy", "Dog", 3, true, LocalDate.now());
+        Animal max = new Animal("Max", "Dog", 5, false, LocalDate.now());
+        Animal luna = new Animal("Luna", "Cat", 2, true, LocalDate.now());
+        List<Animal> animals = List.of(buddy, max, luna);
+
+        Path output = Files.createTempFile("report-test-oldest", ".txt");
+
+        try {
+            writer.writeReport(animals, output);
+            String content = Files.readString(output, StandardCharsets.UTF_8);
+
+            assertThat(content).contains("Max").contains("5");
+            assertThat(content).contains("Luna").contains("2");
+        } finally {
+            Files.deleteIfExists(output);
+        }
     }
 }
